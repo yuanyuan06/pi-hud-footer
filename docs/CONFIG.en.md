@@ -89,6 +89,9 @@ Supports the `all`, `classic`, and `border` groups. Precedence: `display.all` < 
 | `state` | running / ready state |
 | `turnDuration` | Per-turn duration notification |
 | `pid` | PID of the current pi process, for matching a window against `ps` / `lsof` |
+| `intercomId` | First 8 characters of the pi-intercom session id (the short id `list` / `status` show in parentheses), usable as a `to` target prefix; hidden when pi-intercom is absent or disabled |
+
+`intercomId` reads the `PI_INTERCOM_SESSION_ID` env var pi-intercom writes at session start, so no cross-extension plumbing is involved: the segment appears once intercom registers, only the first 8 characters are shown (matching intercom's short id), and `intercom({ action: "status" })` prints the full id.
 
 ## Style values
 

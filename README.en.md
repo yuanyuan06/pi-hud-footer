@@ -95,7 +95,7 @@ Example configuration: [examples/hud-footer.json](examples/hud-footer.json) / an
 | `barWidth` | Context progress bar width. |
 | `maxTools` | Maximum number of tools shown in the tool summary. |
 
-`display` supports the `all`, `classic`, and `border` groups. Available keys: `toolsLine`, `modelName`, `thinkingLevel`, `projectName`, `gitBranch`, `context`, `tokens`, `tokenBreakdown`, `tokenRate`, `cacheRate`, `elapsed`, `cost`, `state`, `turnDuration`, `extensionStatuses`, `pid`.
+`display` supports the `all`, `classic`, and `border` groups. Available keys: `toolsLine`, `modelName`, `thinkingLevel`, `projectName`, `gitBranch`, `context`, `tokens`, `tokenBreakdown`, `tokenRate`, `cacheRate`, `elapsed`, `cost`, `state`, `turnDuration`, `extensionStatuses`, `pid`, `intercomId` (pi-intercom session short id, on by default and hidden when intercom is not in use).
 
 After changing configuration, run this in pi:
 

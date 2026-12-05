@@ -89,6 +89,9 @@
 | `state` | running / ready 状态 |
 | `turnDuration` | 每轮对话用时通知 |
 | `pid` | 当前 pi 进程号，便于把窗口和 `ps` / `lsof` 的输出对上 |
+| `intercomId` | pi-intercom 会话 id 前 8 位（即 `intercom` 的 `list` / `status` 括号里的 short id），可直接作为 `to` 的目标前缀；未装或未启用 pi-intercom 时自动隐藏 |
+
+`intercomId` 读的是 pi-intercom 在会话启动时写入的进程环境变量 `PI_INTERCOM_SESSION_ID`，不依赖扩展间通信：intercom 注册后该项自动出现，id 超过 8 位时只显示前 8 位（与 intercom 的 short id 一致），完整 id 用 `intercom({ action: "status" })` 查看。
 
 ## 样式取值
 

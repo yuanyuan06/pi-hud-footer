@@ -152,6 +152,32 @@ function pidText(
 	return theme.fg("muted", `${i18n.labels.pid} ${process.pid}`);
 }
 
+// pi-intercom 在会话启动时把自己这一端的会话 id 写进 PI_INTERCOM_SESSION_ID，
+// 生命周期与 session 相同；这里直接读进程环境，未装/未启用 intercom 时该项自动隐藏。
+// 短 id 取前 8 位，与 intercom list / status 括号里的 short id 一致，可直接作为
+// intercom({ action: "send", to: "<短 id>" }) 的目标前缀。
+const INTERCOM_SESSION_ID_ENV = "PI_INTERCOM_SESSION_ID";
+const INTERCOM_SHORT_ID_LENGTH = 8;
+
+function intercomShortSessionId(): string | undefined {
+	const sessionId = process.env[INTERCOM_SESSION_ID_ENV]?.trim();
+	if (!sessionId) return undefined;
+	return sessionId.length <= INTERCOM_SHORT_ID_LENGTH
+		? sessionId
+		: sessionId.slice(0, INTERCOM_SHORT_ID_LENGTH);
+}
+
+function intercomIdText(
+	config: HudConfig,
+	theme: Theme,
+	i18n: ReturnType<typeof getI18n>,
+): string | undefined {
+	if (!isDisplayEnabled(config, "intercomId")) return undefined;
+	const sessionId = intercomShortSessionId();
+	if (!sessionId) return undefined;
+	return joinParts([theme.fg("muted", i18n.labels.intercomId), theme.fg("text", sessionId)]);
+}
+
 function toolSummary(stats: HudStats, theme: Theme, config: HudConfig): string | undefined {
 	const entries = [...stats.tools.entries()]
 		.sort(([aName, a], [bName, b]) => {
@@ -229,8 +255,9 @@ export function renderHudTopBorderSegments(
 	], theme.fg("dim", " | "));
 	const location = locationText(ctx, branch, config, theme);
 	const pid = pidText(config, theme, i18n);
+	const intercomId = intercomIdText(config, theme, i18n);
 
-	return { left: joinParts([model, runMetrics || undefined]) || undefined, right: joinParts([location, pid]) || undefined };
+	return { left: joinParts([model, runMetrics || undefined]) || undefined, right: joinParts([location, intercomId, pid]) || undefined };
 }
 
 export function renderHudBottomBorderSegments(
@@ -337,8 +364,9 @@ function renderClassicFooterLines(
 		: undefined;
 
 	const pid = pidText(config, theme, i18n);
+	const intercomId = intercomIdText(config, theme, i18n);
 	const line1Body = joinWithSeparator(
-		[joinParts([topLeft, contextSegment]) || undefined, joinParts([git, pid]) || undefined, state],
+		[joinParts([topLeft, contextSegment]) || undefined, joinParts([git, intercomId, pid]) || undefined, state],
 		theme.fg("dim", " | "),
 	);
 	const line2Body = joinWithSeparator([tokenSummary, tokenRate, cacheRate, elapsedText, costText], theme.fg("dim", " | "));
